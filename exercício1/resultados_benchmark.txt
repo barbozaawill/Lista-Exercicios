@@ -1,0 +1,160 @@
+================================================================
+ANÁLISE DE ALGORITMOS — Lista de Exercícios 01
+Comparação Experimental: ArrayList vs LinkedList (Java)
+================================================================
+
+================================================================
+  Questão 1 — Inserção no Final (100.000 elementos)
+================================================================
+
+----------------------------------------------------------------
+  1.1 — ArrayList vs LinkedList (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     2,3100 ms
+  LinkedList   → média:     8,5733 ms
+
+  Mais rápido: ArrayList (3,71x mais rápido)
+
+----------------------------------------------------------------
+  1.2 — Capacidade Inicial do ArrayList (10 testes cada)
+----------------------------------------------------------------
+  Capacidade      10 → média:     1,3980 ms
+  Capacidade    1000 → média:     2,7423 ms
+  Capacidade  100000 → média:     1,6635 ms
+
+  Mais rápida: capacidade 10 (1,96x mais rápida que a mais lenta)
+
+  Resposta: A capacidade inicial 10 apresentou o melhor resultado
+  nesta execução, o que pode ser explicado pelo comportamento da
+  JVM durante o aquecimento (JIT compilation). Em teoria, a
+  capacidade 100.000 deveria ser mais eficiente por evitar
+  realocações internas do array, já que ao inserir 100.000
+  elementos não há necessidade de copiar o array para um maior.
+  Com capacidade 10, o ArrayList precisa realocar múltiplas vezes
+  (dobrando o tamanho a cada vez). Variações no ambiente de
+  execução podem ter influenciado o resultado prático.
+
+================================================================
+  Questão 2 — Inserção em Posição Aleatória (10.000 elementos)
+================================================================
+
+----------------------------------------------------------------
+  2.1 — ArrayList vs LinkedList (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     1,4739 ms
+  LinkedList   → média:    72,9629 ms
+
+  Mais rápido: ArrayList (49,50x mais rápido)
+
+  Observação: o teste foi realizado com 10.000 elementos (em vez
+  de 100.000) pois a operação é O(n²), o que tornaria o tempo de
+  execução inviável para volumes maiores.
+
+  Justificativa do resultado: embora a LinkedList tenha inserção
+  O(1) no nó em si, é necessário percorrer a lista até a posição
+  aleatória (O(n)), tornando cada inserção O(n) na prática. O
+  ArrayList, apesar de precisar deslocar elementos, se beneficia
+  da localidade de cache da memória contígua, sendo mais rápido.
+
+================================================================
+  Questão 3 — Remoção de Elementos (10.000 elementos)
+================================================================
+
+----------------------------------------------------------------
+  3.1 — Remoção do Primeiro Elemento (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     4,2153 ms
+  LinkedList   → média:     0,2659 ms
+
+  Mais rápido: LinkedList (15,85x mais rápido)
+
+  Justificativa: remover o primeiro elemento do ArrayList exige
+  deslocar todos os demais elementos uma posição — operação O(n).
+  Na LinkedList, basta atualizar o ponteiro da cabeça — O(1).
+
+----------------------------------------------------------------
+  3.2 — Remoção do Último Elemento (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     0,3284 ms
+  LinkedList   → média:     0,4270 ms
+
+  Mais rápido: ArrayList (1,30x mais rápido)
+
+  Justificativa: ambas as estruturas removem o último elemento em
+  O(1), por isso os tempos foram muito próximos. O ArrayList teve
+  leve vantagem pela melhor localidade de cache.
+
+================================================================
+  Questão 4 — Remoção em Índice Aleatório (10.000 elementos)
+================================================================
+
+----------------------------------------------------------------
+  4.1 — ArrayList vs LinkedList (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     1,2203 ms
+  LinkedList   → média:    53,1164 ms
+
+  Mais rápido: ArrayList (43,53x mais rápido)
+
+  Justificativa: assim como na inserção aleatória, a LinkedList
+  precisa percorrer a lista até o índice antes de remover — O(n).
+  O ArrayList desloca elementos contíguos em memória, operação
+  que a CPU executa de forma muito eficiente.
+
+================================================================
+  Questão 5 — Acesso Aleatório (10.000 acessos, 100.000 elementos)
+================================================================
+
+----------------------------------------------------------------
+  5.1 — ArrayList vs LinkedList (20 testes)
+----------------------------------------------------------------
+  ArrayList    → média:     0,3987 ms
+  LinkedList   → média:   545,5261 ms
+
+  Mais rápido: ArrayList (1.368,42x mais rápido)
+
+  Justificativa: o ArrayList armazena elementos em array contíguo
+  na memória, permitindo acesso direto pelo índice em O(1).
+  A LinkedList precisa percorrer os nós a partir do início (ou
+  fim) até o índice desejado — O(n) — tornando 10.000 acessos
+  aleatórios extremamente lentos.
+
+================================================================
+  Questão 6 — Análise Geral
+================================================================
+
+  Cenários em que o ArrayList foi mais vantajoso:
+  - Inserção no final (acesso e alocação contíguos em memória)
+  - Inserção em posição aleatória (cache-friendly, deslocamento
+    de memória contígua é rápido)
+  - Remoção do último elemento (O(1), leve vantagem de cache)
+  - Remoção em índice aleatório (deslocamento contíguo eficiente)
+  - Acesso aleatório por índice (O(1) direto, sem travessia)
+
+  Cenários em que o LinkedList foi mais vantajoso:
+  - Remoção do primeiro elemento (O(1) via atualização de ponteiro,
+    sem necessidade de deslocar elementos)
+
+  Os resultados experimentais confirmaram a teoria esperada?
+  Em grande parte, sim. A LinkedList se destacou apenas onde a
+  teoria prevê sua vantagem real: remoção na cabeça em O(1).
+  Nos demais casos, o ArrayList foi superior, muitas vezes por
+  uma margem muito maior que a esperada teoricamente — o que
+  demonstra o impacto prático da localidade de cache (os dados
+  contíguos do ArrayList são muito mais eficientes para a CPU
+  do que os nós espalhados na memória da LinkedList).
+  O resultado da capacidade inicial (Q1.2) foi influenciado pelo
+  aquecimento da JVM, divergindo levemente da expectativa teórica.
+
+  Fatores práticos que podem ter influenciado os resultados:
+  - Aquecimento da JVM (JIT compilation): os primeiros testes
+    tendem a ser mais lentos; por isso foi feita uma chamada de
+    warmup antes de iniciar as medições.
+  - Garbage Collector: pausas do GC podem inflar pontualmente
+    algum tempo medido.
+  - Localidade de cache (cache locality): o ArrayList, por usar
+    memória contígua, aproveita melhor o cache da CPU — fator
+    que amplifica significativamente sua vantagem prática sobre
+    a LinkedList em quase todos os cenários.
+  - Variação do sistema operacional: outros processos rodando
+    em paralelo podem causar pequenas variações nos tempos.
